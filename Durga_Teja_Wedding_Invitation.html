@@ -113,6 +113,37 @@
             background: var(--gold);
         }
 
+        .music-btn {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 1.5rem;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.55rem 0.95rem;
+            border: 1px solid rgba(242, 220, 141, 0.6);
+            border-radius: 30px;
+            background: rgba(67, 19, 26, 0.85);
+            color: var(--gold-light);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            transition: all 0.3s ease;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .music-btn:hover {
+            background: var(--maroon);
+            border-color: var(--gold);
+            transform: scale(1.05);
+        }
+
+        .music-btn .icon {
+            font-size: 1rem;
+        }
+
         .eyebrow,
         .page-label,
         .venue-label,
@@ -1252,6 +1283,15 @@
         <a href="#reception" aria-label="Reception details" data-page="reception"></a>
     </nav>
 
+    <audio id="bgm" loop preload="auto">
+        <source src="bgm.mp3" type="audio/mpeg">
+    </audio>
+
+    <button class="music-btn" id="music-toggle" type="button" aria-label="Play background music">
+        <span class="icon" id="music-icon">🎵</span>
+        <span id="music-text">Play Music</span>
+    </button>
+
     <main id="invitation">
         <section class="page cover" id="cover" aria-labelledby="cover-title">
             <div class="inner">
@@ -1334,11 +1374,11 @@
                             <h3>Sri Matte Adinarayana Arya Vysya Kalyana Vedika</h3>
                             <p>Function Hall-2 · Peddapuram, Kakinada District</p>
                             <div class="actions">
-                                <a class="button" href="https://share.google/Ez2fN5PQNBTm2l7VS" target="_blank" rel="noopener">Get directions</a>
+                                <a class="button" href="https://maps.app.goo.gl/tipDADHn6UeGsYwG7" target="_blank" rel="noopener">Get directions</a>
                             </div>
                         </div>
                         <div class="venue-qr">
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&amp;data=https%3A%2F%2Fshare.google%2FEz2fN5PQNBTm2l7VS" alt="Scan for Location Directions" width="100" height="100" />
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&amp;data=https%3A%2F%2Fmaps.app.goo.gl%2FtipDADHn6UeGsYwG7" alt="Scan for Location Directions" width="100" height="100" />
                             <span>Scan Location</span>
                         </div>
                     </div>
@@ -1499,6 +1539,46 @@
                     }
                 }
             });
+
+            const bgm = document.getElementById("bgm");
+            const musicToggle = document.getElementById("music-toggle");
+            const musicIcon = document.getElementById("music-icon");
+            const musicText = document.getElementById("music-text");
+            let isPlaying = false;
+
+            const toggleMusic = () => {
+                if (isPlaying) {
+                    bgm.pause();
+                    musicIcon.textContent = "🎵";
+                    musicText.textContent = "Play Music";
+                    isPlaying = false;
+                } else {
+                    bgm.play().then(() => {
+                        musicIcon.textContent = "🎶";
+                        musicText.textContent = "Pause Music";
+                        isPlaying = true;
+                    }).catch(() => {});
+                }
+            };
+
+            musicToggle.addEventListener("click", toggleMusic);
+
+            const enableAutoplayOnInteraction = () => {
+                if (!isPlaying) {
+                    bgm.play().then(() => {
+                        musicIcon.textContent = "🎶";
+                        musicText.textContent = "Pause Music";
+                        isPlaying = true;
+                    }).catch(() => {});
+                }
+                document.removeEventListener("click", enableAutoplayOnInteraction);
+                document.removeEventListener("touchstart", enableAutoplayOnInteraction);
+                document.removeEventListener("scroll", enableAutoplayOnInteraction);
+            };
+
+            document.addEventListener("click", enableAutoplayOnInteraction, { once: true });
+            document.addEventListener("touchstart", enableAutoplayOnInteraction, { once: true });
+            document.addEventListener("scroll", enableAutoplayOnInteraction, { once: true });
         })();
     </script>
 </body>
